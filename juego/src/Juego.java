@@ -1,12 +1,28 @@
 import javax.swing.*;
 import java.awt.*;
 
-// VENTANA PRINCIPAL: contiene el escenario y los botones de control.
-// No se usa el teclado: todo se maneja con botones.
+/**
+ * Ventana principal del videojuego "Invasores".
+ * <p>
+ * Contiene el escenario ({@link PanelJuego}) y, debajo, los botones de
+ * control: cuatro flechas de movimiento y los botones "Jugar",
+ * "Pausa / Reanudar" y "Reiniciar". No se usa el teclado: todo se maneja
+ * con botones.
+ * </p>
+ *
+ * @author Aitor Chicano Sellés
+ * @version 1.0
+ * @see PanelJuego
+ */
 public class Juego extends JFrame {
 
+    /** Escenario donde transcurre la partida; los botones actúan sobre él. */
     private final PanelJuego escenario;
 
+    /**
+     * Construye y muestra la ventana: crea el escenario, añade los paneles de
+     * botones, ajusta el tamaño, la centra en pantalla y la hace visible.
+     */
     public Juego() {
         setTitle("Invasores");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -28,7 +44,11 @@ public class Juego extends JFrame {
         setVisible(true);
     }
 
-    // Fila con las flechas de movimiento
+    /**
+     * Crea la fila con las cuatro flechas de movimiento.
+     *
+     * @return panel con los botones izquierda, arriba, abajo y derecha
+     */
     private JPanel crearPanelFlechas() {
         JPanel panel = new JPanel(new FlowLayout());
 
@@ -40,7 +60,12 @@ public class Juego extends JFrame {
         return panel;
     }
 
-    // Fila con los botones de la partida
+    /**
+     * Crea la fila con los botones de control de la partida: jugar, pausar o
+     * reanudar, y reiniciar.
+     *
+     * @return panel con los botones de la partida y sus acciones ya asociadas
+     */
     private JPanel crearPanelPartida() {
         JPanel panel = new JPanel(new FlowLayout());
 
@@ -59,6 +84,12 @@ public class Juego extends JFrame {
         return panel;
     }
 
+    /**
+     * Punto de entrada del programa. Crea la ventana en el hilo de eventos de
+     * Swing.
+     *
+     * @param args argumentos de la línea de comandos (no se utilizan)
+     */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new Juego());
     }

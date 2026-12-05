@@ -2,14 +2,36 @@ import java.awt.Color;
 import java.awt.Graphics;
 import java.util.Random;
 
-// ENEMIGO: se mueve solo y rebota en los bordes de la escena
+/**
+ * Enemigo: un objeto que se mueve solo por la escena y rebota en los bordes.
+ * Si toca al jugador, este pierde una vida.
+ *
+ * @author Aitor Chicano Sellés
+ * @version 1.0
+ * @see Jugador
+ */
 public class Enemigo extends Entidad {
 
+    /** Tamaño (ancho y alto) del enemigo, en píxeles. */
     public static final int TAMANO = 32;
 
+    /** Desplazamiento horizontal por actualización (su signo indica la dirección). */
     private int dx;
+
+    /** Desplazamiento vertical por actualización (su signo indica la dirección). */
     private int dy;
 
+    /**
+     * Crea un enemigo con una velocidad y una dirección aleatorias.
+     * <p>
+     * La velocidad en cada eje está entre 2 y 4 píxeles, y el sentido
+     * (positivo o negativo) se elige al azar.
+     * </p>
+     *
+     * @param x         coordenada horizontal inicial
+     * @param y         coordenada vertical inicial
+     * @param aleatorio generador de números aleatorios para la velocidad y la dirección
+     */
     public Enemigo(int x, int y, Random aleatorio) {
         super(x, y, TAMANO, TAMANO);
         // Velocidad entre 2 y 4 en cada eje, con direccion aleatoria
@@ -17,6 +39,13 @@ public class Enemigo extends Entidad {
         dy = (2 + aleatorio.nextInt(3)) * (aleatorio.nextBoolean() ? 1 : -1);
     }
 
+    /**
+     * Avanza un paso según su velocidad y, si llega a un borde de la escena,
+     * invierte la dirección en ese eje (rebote).
+     *
+     * @param anchoEscena ancho total de la escena en píxeles
+     * @param altoEscena  alto total de la escena en píxeles
+     */
     public void moverAutomaticamente(int anchoEscena, int altoEscena) {
         x += dx;
         y += dy;
@@ -40,18 +69,37 @@ public class Enemigo extends Entidad {
         }
     }
 
-    // Tras chocar con el jugador, reaparece lejos de el para no quitar vidas
-    // seguidas
+    /**
+     * Hace reaparecer al enemigo en un punto aleatorio a más de 150 píxeles
+     * del jugador. Se usa tras un choque para que no le quite vidas seguidas.
+     *
+     * @param jugador     entidad de la que debe alejarse
+     * @param anchoEscena ancho total de la escena en píxeles
+     * @param altoEscena  alto total de la escena en píxeles
+     * @param aleatorio   generador de números aleatorios a utilizar
+     */
     public void reaparecerLejosDe(Entidad jugador, int anchoEscena, int altoEscena, Random aleatorio) {
         do {
             colocarAleatoriamente(anchoEscena, altoEscena, aleatorio);
         } while (distanciaA(jugador) < 150);
     }
 
+    /**
+     * Calcula la distancia en línea recta entre la esquina superior izquierda
+     * de este enemigo y la de otra entidad.
+     *
+     * @param otra entidad a la que se mide la distancia
+     * @return distancia en píxeles
+     */
     private double distanciaA(Entidad otra) {
         return Math.hypot(x - otra.getX(), y - otra.getY());
     }
 
+    /**
+     * Dibuja al enemigo como un círculo rojo con ojos enfadados.
+     *
+     * @param g contexto gráfico sobre el que se dibuja
+     */
     @Override
     public void dibujar(Graphics g) {
         // Cuerpo
