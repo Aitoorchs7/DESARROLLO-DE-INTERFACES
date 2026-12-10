@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Memoria Launch4j - Aitor</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm; }
+  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 11.5pt; line-height: 1.4; color: #222; margin: 0; }
+  h1 { font-size: 20pt; color: #1f4e79; margin: 0 0 2px; }
+  .sub { color: #555; margin: 0 0 16px; }
+  h2 { font-size: 14pt; color: #1f4e79; margin: 18px 0 6px; border-bottom: 1px solid #1f4e79; padding-bottom: 2px; break-after: avoid; }
+  h3 { font-size: 12pt; color: #2e75b6; margin: 12px 0 4px; break-after: avoid; }
+  p { margin: 5px 0; }
+  ul { margin: 3px 0 6px; padding-left: 20px; }
+  li { margin: 2px 0; }
+  code { font-family: Consolas, monospace; font-size: 10pt; }
+  pre { font-family: Consolas, monospace; font-size: 9pt; background: #f3f3f3; border: 1px solid #ddd; padding: 6px 8px; white-space: pre-wrap; break-inside: avoid; }
+  figure { margin: 8px 0 10px; text-align: center; break-inside: avoid; }
+  figure img { max-width: 75%; border: 1px solid #ccc; }
+  figure.tab img { max-width: 62%; }
+  figcaption { font-size: 9.5pt; color: #666; }
+  .dos { display: flex; gap: 10px; align-items: flex-end; justify-content: center; }
+  .dos figure img { max-width: 100%; }
+</style>
+</head>
+<body>
+
+<h1>Ejecutables .exe con Launch4j</h1>
+<p class="sub">Desarrollo de Interfaces – 2ª evaluación · Aitor · 30/11/2026</p>
+
+<h2>1. Programas elegidos</h2>
+<p>He hecho el .exe del <b>Buscaminas</b> y de la <b>Calculadora científica</b>, porque son los más sencillos y no usan imágenes ni archivos externos.</p>
+
+<h2>2. Cómo lo he hecho</h2>
+<p><b>1) Maven.</b> He pasado los dos proyectos a Maven (<code>BuscaminasEXE</code> y <code>CalculadoraEXE</code>) y he metido las clases en un paquete.</p>
+
+<p><b>2) Dependencia.</b> En el <code>pom.xml</code> he añadido FlatLaf, que cambia el aspecto de Swing, y la he activado en el <code>main</code>
+con <code>FlatLightLaf.setup()</code> en el buscaminas y <code>FlatDarkLaf.setup()</code> en la calculadora.</p>
+<pre>&lt;dependency&gt;
+    &lt;groupId&gt;com.formdev&lt;/groupId&gt;
+    &lt;artifactId&gt;flatlaf&lt;/artifactId&gt;
+    &lt;version&gt;3.5.4&lt;/version&gt;
+&lt;/dependency&gt;</pre>
+
+<p><b>3) Plugin.</b> He pegado el <code>maven-assembly-plugin</code> del enunciado poniendo mi clase principal
+(<code>com.aitor.buscaminas.Buscaminas</code> y <code>com.aitor.calculadora.Calculadora</code>).</p>
+
+<p><b>4) Clean and Build.</b> En <code>target</code> sale el <code>jar-with-dependencies</code> (896 KB), que lleva FlatLaf dentro.
+El jar normal solo ocupa 10 KB y no funciona solo, por eso en Launch4j uso el otro.</p>
+
+<p><b>5) Launch4j.</b> Lo he descargado (versión 3.50, en zip). He rellenado las pestañas, he guardado la configuración en un .xml
+y le he dado a <b>Build wrapper</b> (el engranaje). En el Log sale que se ha creado bien:</p>
+<figure class="tab"><img src="../capturas/buscaminas_99_build.png"><figcaption>Pestaña Basic y Log después de crear Buscaminas.exe</figcaption></figure>
+
+<p><b>6) Resultado.</b> Al abrir el .exe sale primero una pantalla de carga y luego el programa:</p>
+<div class="dos">
+  <figure><img src="../capturas/app_buscaminas_02_partida.png" style="max-width:100%; width:330px"><figcaption>Buscaminas.exe</figcaption></figure>
+  <figure><img src="../capturas/app_calculadora_03_resultado.png" style="width:170px"><figcaption>Calculadora.exe</figcaption></figure>
+</div>
+
+<h2>3. Opciones de Launch4j</h2>
+<p>Arriba están los botones para crear, abrir y guardar la configuración (.xml), <b>Build wrapper</b> para crear el .exe y
+<b>Test wrapper</b> para probarlo. Las opciones van en 9 pestañas:</p>
+
+<h3>Basic</h3>
+<ul>
+  <li><b>Output file:</b> dónde se crea el .exe.</li>
+  <li><b>Jar:</b> el jar del programa.</li>
+  <li><b>Don't wrap the jar:</b> si se marca, el jar no va dentro del .exe y hay que llevarlo aparte. Yo no lo marqué.</li>
+  <li><b>Wrapper manifest:</b> manifest de Windows, por ejemplo para pedir permisos de administrador.</li>
+  <li><b>Icon:</b> el icono (.ico).</li>
+  <li><b>Change dir:</b> la carpeta desde la que arranca el programa.</li>
+  <li><b>Command line args:</b> argumentos fijos para el <code>main</code>.</li>
+  <li><b>Process priority:</b> la prioridad del proceso.</li>
+  <li><b>Stay alive:</b> el .exe espera a que se cierre el programa.</li>
+  <li><b>Restart after a crash:</b> vuelve a abrir el programa si falla.</li>
+  <li><b>Error title, Java download URL y Support URL:</b> el título de los errores, la web para descargar Java si no está instalado y una web de ayuda.</li>
+</ul>
+
+<h3>Classpath</h3>
+<figure class="tab"><img src="../capturas/recortes/buscaminas_02_Classpath.png"><figcaption>Pestaña Classpath</figcaption></figure>
+<p>Sirve para poner la clase principal y otros jars a mano. No me hizo falta porque el jar ya lo tiene todo.</p>
+
+<h3>Header</h3>
+<figure class="tab"><img src="../capturas/recortes/buscaminas_03_Header.png"><figcaption>Pestaña Header</figcaption></figure>
+<p>Tipo de programa: <b>GUI</b> (con ventana, es el que usé), <b>Console</b> (de consola) o <b>JNI</b> (en pruebas).</p>
+
+<h3>Single instance</h3>
+<figure class="tab"><img src="../capturas/recortes/buscaminas_04_Single_instance.png"><figcaption>Pestaña Single instance</figcaption></figure>
+<p>No deja abrir el programa dos veces a la vez. Se le pone un nombre único (<i>mutex</i>) y el título de la ventana. Lo activé.</p>
+
+<h3>JRE</h3>
+<figure class="tab"><img src="../capturas/recortes/buscaminas_05_JRE.png"><figcaption>Pestaña JRE</figcaption></figure>
+<ul>
+  <li><b>JRE paths:</b> dónde busca Java. Puse <code>%JAVA_HOME%;%PATH%</code>.</li>
+  <li><b>Min / Max JRE version:</b> la versión mínima y máxima de Java. Puse mínimo 17.</li>
+  <li><b>JDK required / 64-Bit required:</b> obligan a usar un JDK o un Java de 64 bits.</li>
+  <li><b>Heap size:</b> la memoria inicial y máxima de Java.</li>
+  <li><b>JVM options:</b> opciones extra para Java.</li>
+</ul>
+
+<h3>Set env. variables</h3>
+<figure class="tab"><img src="../capturas/recortes/buscaminas_06_Set_env_variables.png"><figcaption>Pestaña Set env. variables</figcaption></figure>
+<p>Crea variables de entorno para el programa (<code>NOMBRE=valor</code>).</p>
+
+<h3>Splash</h3>
+<figure class="tab"><img src="../capturas/recortes/buscaminas_07_Splash.png"><figcaption>Pestaña Splash</figcaption></figure>
+<p>Muestra una imagen .bmp mientras carga el programa. Con <b>Wait for window</b> se quita cuando aparece la ventana, y se le pone
+un <b>timeout</b> en segundos. Lo activé con una imagen para cada programa.</p>
+
+<h3>Version Info</h3>
+<figure class="tab"><img src="../capturas/recortes/buscaminas_08_Version_Info.png"><figcaption>Pestaña Version Info</figcaption></figure>
+<p>Es la información que sale en Propiedades → Detalles del .exe: versión, descripción, copyright, nombre del producto, empresa,
+nombre original e idioma.</p>
+
+<h3>Messages</h3>
+<figure class="tab"><img src="../capturas/recortes/buscaminas_09_Messages.png"><figcaption>Pestaña Messages</figcaption></figure>
+<p>Sirve para cambiar los mensajes de error, por ejemplo cuando no se encuentra Java o la versión es antigua. Los puse en español.</p>
+
+<h2>4. Conclusión</h2>
+<p>Con Maven se consigue un jar con todo dentro y con Launch4j se convierte en un .exe con su icono, su pantalla de carga y su información.
+Solo hace falta que el ordenador tenga Java 17 o superior.</p>
+
+</body>
+</html>
